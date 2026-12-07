@@ -1,0 +1,1033 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Denton Vision Zero Explorer (Midnight)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0075FF',
+        'on-primary': '#101010',
+        'primary-container': '#0B3B7A',
+        'on-primary-container': '#E0F2FE',
+        'secondary': '#2CD9FF',
+        'on-secondary': '#060B26',
+        'surface': '#060B26',
+        'surface-elevated': '#0F1535',
+        'surface-container-lowest': '#0B112E',
+        'surface-container-low': '#111940',
+        'surface-container': '#161E46',
+        'surface-container-high': '#1E2756',
+        'on-surface': '#FFFFFF',
+        'on-surface-variant': '#A0AEC0',
+        'outline': '#4A5568',
+        'outline-variant': '#222B55',
+        'accent-cyan': '#2CD9FF',
+        'on-accent-cyan': '#060B26',
+        'accent-emerald': '#05CD99',
+        'on-accent-emerald': '#060B26',
+        'status-positive': '#01B574',
+        'on-status-positive': '#060B26',
+        'status-danger': '#FF5B5B',
+        'on-status-danger': '#060B26',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '20px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .midnight-canvas {
+      background: radial-gradient(circle at 18% 12%, rgba(0, 117, 255, 0.16) 0%, transparent 42%),
+                  radial-gradient(circle at 82% 28%, rgba(44, 217, 255, 0.10) 0%, transparent 38%),
+                  linear-gradient(135deg, #060B26 0%, #0A1030 48%, #0F1535 100%);
+    }
+    .glass-card {
+      background: linear-gradient(127.09deg, rgba(11, 17, 46, 0.92) 19.41%, rgba(22, 30, 70, 0.58) 76.65%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 12px 32px rgba(2, 6, 23, 0.45);
+    }
+    .glass-sidebar {
+      background: linear-gradient(180deg, rgba(6, 11, 40, 0.96) 0%, rgba(11, 17, 46, 0.92) 100%);
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .docs-card-gradient {
+      background: radial-gradient(circle at 85% 15%, rgba(0, 117, 255, 0.38) 0%, transparent 55%),
+                  linear-gradient(135deg, #09224E 0%, #0B3B7A 55%, #0F1A45 100%);
+    }
+    .hero-glow-card {
+      background: radial-gradient(circle at 78% 45%, rgba(0, 117, 255, 0.25) 0%, transparent 58%),
+                  linear-gradient(127.09deg, rgba(11, 17, 46, 0.95) 19.41%, rgba(16, 24, 62, 0.85) 76.65%);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: 0 12px 32px rgba(2, 6, 23, 0.45);
+    }
+    .divider-fade {
+      height: 1px;
+      background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.18) 50%, rgba(255,255,255,0) 100%);
+    }
+    /* Dark-mode Leaflet integration */
+    #denton-leaflet-map.leaflet-container {
+      background: #060B26;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    #denton-leaflet-map .leaflet-tile-pane {
+      filter: invert(100%) hue-rotate(195deg) brightness(78%) contrast(108%) saturate(55%);
+    }
+    #denton-leaflet-map .leaflet-control-attribution {
+      background: rgba(6, 11, 38, 0.72);
+      color: #A0AEC0;
+      font-size: 9px;
+      border-top-left-radius: 6px;
+    }
+    #denton-leaflet-map .leaflet-control-attribution a {
+      color: #2CD9FF;
+    }
+    #denton-leaflet-map .leaflet-control-zoom a {
+      background: rgba(17, 25, 64, 0.9);
+      color: #FFFFFF;
+      border-color: #222B55;
+    }
+    #denton-leaflet-map .leaflet-control-zoom a:hover {
+      background: #161E46;
+      color: #2CD9FF;
+    }
+    .leaflet-popup-content-wrapper, .leaflet-popup-tip {
+      background: #0B112E;
+      color: #FFFFFF;
+      border: 1px solid rgba(44, 217, 255, 0.35);
+      box-shadow: 0 10px 28px rgba(2, 6, 23, 0.75);
+    }
+    .leaflet-popup-content {
+      margin: 10px 12px;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body class="midnight-canvas text-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col lg:flex-row">
+
+    <!-- 1. LEFT SIDEBAR -->
+    <aside id="midnight-sidebar" class="hidden lg:flex flex-col w-64 shrink-0 glass-sidebar p-5 gap-5 lg:min-h-screen">
+      <!-- Brand Logo -->
+      <div class="flex items-center gap-3 px-1 pt-1">
+        <div class="w-8 h-8 rounded-md bg-on-surface text-surface flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">shield</span>
+        </div>
+        <span data-design-text-token="label-md" class="font-label text-label-md tracking-wider text-on-surface uppercase">
+          Denton Vision Zero
+        </span>
+      </div>
+
+      <div class="divider-fade"></div>
+
+      <!-- Primary Nav -->
+      <nav aria-label="Main navigation" class="flex flex-col gap-1.5">
+        <button type="button" data-nav="overview" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg bg-surface-container text-on-surface transition-colors duration-state-change ease-state-change">
+          <span class="nav-icon w-7 h-7 rounded bg-primary text-on-surface flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">home</span>
+          </span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Overview</span>
+        </button>
+
+        <button type="button" data-nav="map" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change ease-state-change">
+          <span class="nav-icon w-7 h-7 rounded bg-surface-container-low text-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">map</span>
+          </span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Corridor Map</span>
+        </button>
+
+        <button type="button" data-nav="tables" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change ease-state-change">
+          <span class="nav-icon w-7 h-7 rounded bg-surface-container-low text-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">bar_chart</span>
+          </span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Risk Tables</span>
+        </button>
+
+        <button type="button" data-nav="brief" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change ease-state-change">
+          <span class="nav-icon w-7 h-7 rounded bg-surface-container-low text-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">description</span>
+          </span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Policy Brief</span>
+        </button>
+      </nav>
+
+      <!-- Bottom Glassmorphic Docs Card -->
+      <div class="mt-auto docs-card-gradient rounded-lg p-4 flex flex-col gap-3 border border-outline-variant">
+        <div class="w-8 h-8 rounded bg-on-surface text-primary flex items-center justify-center">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">help</span>
+        </div>
+        <div class="flex flex-col gap-0.5">
+          <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">City Data Sources</span>
+          <span id="sidebar-sources-meta" data-design-text-token="body-sm" class="font-body text-body-sm text-on-primary-container">TxDOT CRIS &amp; Denton Open Data</span>
+        </div>
+        <button id="view-docs-btn" type="button" class="w-full py-2 px-3 rounded bg-surface-container-lowest/90 text-on-surface hover:bg-surface-container-lowest font-label text-label-md uppercase tracking-wider transition-colors duration-state-change">
+          <span data-design-text-token="label-md">View Docs</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div id="overview-top" class="flex-1 flex flex-col min-w-0 p-4 lg:p-6 gap-5">
+
+      <!-- 2. TOP HEADER -->
+      <header class="flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <button id="mobile-nav-btn" type="button" aria-label="Toggle navigation" class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container-low text-on-surface border border-outline-variant">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">menu</span>
+          </button>
+          <div class="flex flex-col">
+            <div class="flex items-center gap-1.5">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Denton</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">/</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">Traffic Safety Dashboard</span>
+            </div>
+            <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">
+              Denton Vision Zero Explorer
+            </h1>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div class="relative">
+            <span class="material-symbols-outlined text-body-md text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+            <input id="corridor-search" type="search" placeholder="Search street or ZIP 762xx..." class="w-56 sm:w-64 pl-9 pr-3 py-2 rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface placeholder-on-surface-variant font-body text-body-sm focus:border-primary focus:ring-1 focus:ring-primary">
+          </div>
+          <button id="refresh-data-btn" type="button" title="Refresh from City of Denton Open Data" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-surface-container-low border border-outline-variant text-on-surface hover:bg-surface-container font-label text-label-md transition-colors duration-state-change">
+            <span id="refresh-icon" class="material-symbols-outlined text-body-md text-accent-emerald" aria-hidden="true">sync</span>
+            <span class="hidden md:inline" data-design-text-token="label-md">Sync</span>
+          </button>
+          <a id="header-brief-btn" href="/api/brief?format=md" download="denton_vision_zero_policy_brief.md" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-surface-container-low border border-outline-variant text-on-surface hover:bg-surface-container font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-body-md text-secondary" aria-hidden="true">download</span>
+            <span data-design-text-token="label-md">Policy Brief</span>
+          </a>
+        </div>
+      </header>
+
+      <!-- 2B. 4 KPI CARDS -->
+      <section aria-label="Key safety metrics" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 items-stretch">
+        <article class="glass-card rounded-lg p-4 flex items-center justify-between gap-3">
+          <div class="flex flex-col gap-1 min-w-0">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Total Citations</span>
+            <div class="flex items-baseline gap-2">
+              <span id="kpi-total-citations" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tabular-nums">--</span>
+              <span id="kpi-total-sub" data-design-text-token="label-md" class="font-label text-label-md text-status-positive tabular-nums">Live DB</span>
+            </div>
+          </div>
+          <div class="w-11 h-11 rounded-md bg-primary text-on-surface flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">receipt_long</span>
+          </div>
+        </article>
+
+        <article class="glass-card rounded-lg p-4 flex items-center justify-between gap-3">
+          <div class="flex flex-col gap-1 min-w-0">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Moving Violations</span>
+            <div class="flex items-baseline gap-2">
+              <span id="kpi-moving-pct" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tabular-nums">--%</span>
+              <span id="kpi-moving-count" data-design-text-token="label-md" class="font-label text-label-md text-status-positive tabular-nums">--</span>
+            </div>
+          </div>
+          <div class="w-11 h-11 rounded-md bg-primary text-on-surface flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">speed</span>
+          </div>
+        </article>
+
+        <article class="glass-card rounded-lg p-4 flex items-center justify-between gap-3">
+          <div class="flex flex-col gap-1 min-w-0">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Top Corridor Share</span>
+            <div class="flex items-baseline gap-2 min-w-0">
+              <span id="kpi-top-share" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tabular-nums shrink-0">--%</span>
+              <span id="kpi-top-name" data-design-text-token="label-md" class="font-label text-label-md text-secondary truncate">--</span>
+            </div>
+          </div>
+          <div class="w-11 h-11 rounded-md bg-primary text-on-surface flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">alt_route</span>
+          </div>
+        </article>
+
+        <article class="glass-card rounded-lg p-4 flex items-center justify-between gap-3">
+          <div class="flex flex-col gap-1 min-w-0">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Active 762xx ZIPs</span>
+            <div class="flex items-baseline gap-2">
+              <span id="kpi-zips-count" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tabular-nums">--</span>
+              <span id="kpi-zips-range" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-status-positive tabular-nums">762xx</span>
+            </div>
+          </div>
+          <div class="w-11 h-11 rounded-md bg-primary text-on-surface flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">location_on</span>
+          </div>
+        </article>
+      </section>
+
+      <!-- 3. MIDDLE 3-CARD ROW -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+
+        <!-- Left Hero Card: Denton Vision Zero — Phase 2 + Interactive Dark-Mode Leaflet Map -->
+        <article id="corridor-map-section" class="lg:col-span-5 hero-glow-card rounded-xl relative overflow-hidden flex flex-col justify-between min-h-[270px]">
+          <!-- Real Dark-Mode Leaflet Map (CartoDB DarkMatter) -->
+          <div id="denton-leaflet-map" class="absolute inset-0 z-0 w-full h-full"></div>
+          <!-- Subtle left gradient so hero text remains razor-sharp while right/center map stays interactive -->
+          <div class="pointer-events-none absolute inset-y-0 left-0 w-3/5 z-10 bg-gradient-to-r from-[#060B26]/95 via-[#0B112E]/70 to-transparent"></div>
+
+          <div class="relative z-20 p-5 flex flex-col gap-1.5 max-w-[260px] pointer-events-none">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">High-Injury Network</span>
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">
+              Denton Vision Zero — Phase 2
+            </h2>
+            <p id="hero-map-subtitle" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+              Live Denton corridors &amp; citation hotspots. Click markers to inspect.
+            </p>
+          </div>
+
+          <div class="relative z-20 p-5 pt-0 flex items-center justify-between gap-2 pointer-events-none">
+            <a href="#risk-tables-section" class="pointer-events-auto inline-flex items-center gap-1.5 font-label text-label-md text-on-surface hover:text-secondary transition-colors duration-state-change w-fit bg-surface/75 px-3 py-1.5 rounded-full border border-outline-variant">
+              <span data-design-text-token="label-md">Explore Corridor Map</span>
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">arrow_forward</span>
+            </a>
+            <button id="reset-map-btn" type="button" class="pointer-events-auto inline-flex items-center gap-1 font-label text-label-md text-on-surface-variant hover:text-on-surface bg-surface/75 px-2.5 py-1.5 rounded-full border border-outline-variant transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-body-sm" aria-hidden="true">my_location</span>
+              <span>Reset</span>
+            </button>
+          </div>
+        </article>
+
+        <!-- Center Radial Gauge Card: Moving Violation Rate -->
+        <article class="lg:col-span-3 glass-card rounded-xl p-5 flex flex-col justify-between gap-3">
+          <div class="flex flex-col gap-0.5">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Moving Violation Rate</h2>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">From all Denton citations</span>
+          </div>
+
+          <!-- Semicircular Glowing Cyan Arc Gauge -->
+          <div class="relative flex flex-col items-center justify-center pt-2">
+            <svg viewBox="0 0 200 115" class="w-44 h-24 overflow-visible" role="img" aria-label="Moving Violation Rate gauge">
+              <defs>
+                <linearGradient id="cyan-arc-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#0075FF"></stop>
+                  <stop offset="100%" stop-color="#2CD9FF"></stop>
+                </linearGradient>
+              </defs>
+              <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="#1E2756" stroke-width="12" stroke-linecap="round"></path>
+              <path id="gauge-moving-arc" d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="url(#cyan-arc-grad)" stroke-width="12" stroke-linecap="round" stroke-dasharray="0 252"></path>
+            </svg>
+            <div class="w-10 h-10 rounded-full bg-primary text-on-surface flex items-center justify-center -mt-12 mb-3">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">warning</span>
+            </div>
+          </div>
+
+          <div class="bg-surface-container-lowest/90 border border-outline-variant rounded-lg px-4 py-2.5 flex items-center justify-between gap-2">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">0%</span>
+            <div class="flex flex-col items-center">
+              <span id="gauge-moving-pct" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tabular-nums">--%</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">High-risk share</span>
+            </div>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">100%</span>
+          </div>
+        </article>
+
+        <!-- Right Tracking Card: Corridor Concentration -->
+        <article class="lg:col-span-4 glass-card rounded-xl p-5 flex flex-col justify-between gap-4">
+          <div class="flex items-center justify-between gap-2">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Corridor Concentration</h2>
+            <span class="w-8 h-8 rounded bg-surface-container-low border border-outline-variant flex items-center justify-center text-secondary">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">more_horiz</span>
+            </span>
+          </div>
+
+          <div class="flex items-center justify-between gap-4">
+            <!-- Two Stacked Stat Pills -->
+            <div class="flex flex-col gap-3 flex-1">
+              <div class="bg-surface-container-lowest/90 border border-outline-variant rounded-lg px-3.5 py-2.5 flex flex-col gap-0.5">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">HIN Roadway Share</span>
+                <span id="hin-roadway-share" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums">9.4%</span>
+              </div>
+              <div class="bg-surface-container-lowest/90 border border-outline-variant rounded-lg px-3.5 py-2.5 flex flex-col gap-0.5">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Injury/Fatal Share</span>
+                <span id="hin-injury-share" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums">66.9%</span>
+              </div>
+            </div>
+
+            <!-- Glowing Emerald Circular Ring Gauge -->
+            <div class="relative w-36 h-36 flex items-center justify-center shrink-0">
+              <svg viewBox="0 0 140 140" class="w-full h-full -rotate-90" role="img" aria-label="HIN Index gauge">
+                <defs>
+                  <linearGradient id="emerald-ring-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#05CD99"></stop>
+                    <stop offset="100%" stop-color="#2CD9FF" stop-opacity="0.2"></stop>
+                  </linearGradient>
+                </defs>
+                <circle cx="70" cy="70" r="56" fill="none" stroke="#1E2756" stroke-width="10"></circle>
+                <circle id="emerald-ring-arc" cx="70" cy="70" r="56" fill="none" stroke="url(#emerald-ring-grad)" stroke-width="10" stroke-linecap="round" stroke-dasharray="235 352"></circle>
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Top Corridor</span>
+                <span id="hin-ring-value" data-design-text-token="display-md" class="font-display text-display-md text-on-surface tabular-nums">--%</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-accent-emerald">HIN Share</span>
+              </div>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- 4. MAIN CHARTS ROW -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+
+        <!-- Left: Glowing Area Spline Chart -->
+        <article class="lg:col-span-7 glass-card rounded-xl p-5 flex flex-col justify-between gap-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-col gap-0.5">
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Monthly Incident &amp; Citation Trend</h2>
+              <p id="monthly-trend-subtitle" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+                Live distribution · Jan–Dec
+              </p>
+            </div>
+            <div class="flex items-center gap-4">
+              <div class="flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-primary" aria-hidden="true"></span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Total Citations</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-accent-cyan" aria-hidden="true"></span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Moving Violations</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="w-full h-60">
+            <svg id="monthly-trend-svg" viewBox="0 0 640 220" class="w-full h-full block" role="img" aria-label="Monthly Incident and Citation Trend area chart">
+              <defs>
+                <linearGradient id="area-blue" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#0075FF" stop-opacity="0.55"></stop>
+                  <stop offset="100%" stop-color="#0075FF" stop-opacity="0"></stop>
+                </linearGradient>
+                <linearGradient id="area-cyan" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#2CD9FF" stop-opacity="0.45"></stop>
+                  <stop offset="100%" stop-color="#2CD9FF" stop-opacity="0"></stop>
+                </linearGradient>
+              </defs>
+
+              <!-- Y-axis gridlines & labels -->
+              <g stroke="#222B55" stroke-dasharray="4 4" stroke-width="1">
+                <line x1="44" y1="20" x2="625" y2="20"></line>
+                <line x1="44" y1="58" x2="625" y2="58"></line>
+                <line x1="44" y1="96" x2="625" y2="96"></line>
+                <line x1="44" y1="134" x2="625" y2="134"></line>
+                <line x1="44" y1="172" x2="625" y2="172"></line>
+              </g>
+              <g id="trend-y-labels" fill="#A0AEC0" font-size="10" font-family="Plus Jakarta Sans, sans-serif">
+                <text x="6" y="24">800</text>
+                <text x="6" y="62">600</text>
+                <text x="6" y="100">400</text>
+                <text x="6" y="138">200</text>
+                <text x="6" y="176">0</text>
+              </g>
+
+              <!-- Dynamic Curves -->
+              <path id="trend-total-area" d="" fill="url(#area-blue)"></path>
+              <path id="trend-total-line" d="" fill="none" stroke="#0075FF" stroke-width="3" stroke-linecap="round"></path>
+
+              <path id="trend-moving-area" d="" fill="url(#area-cyan)"></path>
+              <path id="trend-moving-line" d="" fill="none" stroke="#2CD9FF" stroke-width="2.5" stroke-linecap="round"></path>
+
+              <g id="trend-points"></g>
+
+              <!-- X-axis labels -->
+              <g id="trend-x-labels" fill="#A0AEC0" font-size="10" font-family="Plus Jakarta Sans, sans-serif" text-anchor="middle"></g>
+            </svg>
+          </div>
+        </article>
+
+        <!-- Right: Vertical Pill-Bar Chart + 4 Mini Stats -->
+        <article class="lg:col-span-5 glass-card rounded-xl p-5 flex flex-col justify-between gap-4">
+          <!-- Inner Dark Pill-Bar Chart Box -->
+          <div class="bg-surface-container-lowest/90 border border-outline-variant rounded-lg p-4 flex items-end justify-between gap-2 h-40">
+            <div id="peak-y-axis" class="flex flex-col justify-between h-full text-on-surface-variant font-mono text-body-sm pr-1">
+              <span>--</span>
+              <span>--</span>
+              <span>--</span>
+              <span>0</span>
+            </div>
+            <div id="peak-bars-container" class="flex-1 flex items-end justify-between gap-2 h-full pt-2">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-0.5">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Peak Danger Hours</h2>
+            <p id="peak-hours-subtitle" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+              Loading hourly violation distribution...
+            </p>
+          </div>
+
+          <!-- 4 Compact Icon Metrics -->
+          <div id="risk-category-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <!-- Populated dynamically -->
+          </div>
+        </article>
+      </section>
+
+      <!-- 5. BOTTOM 2-CARD ROW -->
+      <section id="risk-tables-section" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+
+        <!-- Left Table Card: Top High-Risk Corridors -->
+        <article class="lg:col-span-7 glass-card rounded-xl p-5 flex flex-col gap-4">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex flex-col gap-0.5">
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Top High-Risk Corridors</h2>
+              <p id="corridors-count-subtitle" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+                Loading active corridors in 762xx...
+              </p>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-outline-variant">
+                  <th data-design-text-token="label-md" class="pb-2.5 pr-3 font-label text-label-md text-on-surface-variant uppercase whitespace-nowrap">Corridor</th>
+                  <th data-design-text-token="label-md" class="pb-2.5 pr-3 font-label text-label-md text-on-surface-variant uppercase whitespace-nowrap">Dominant Violation</th>
+                  <th data-design-text-token="label-md" class="pb-2.5 pr-3 font-label text-label-md text-on-surface-variant uppercase whitespace-nowrap">Peak Hour</th>
+                  <th data-design-text-token="label-md" class="pb-2.5 font-label text-label-md text-on-surface-variant uppercase whitespace-nowrap">Share / Intensity</th>
+                </tr>
+              </thead>
+              <tbody id="midnight-corridor-tbody" class="divide-y divide-outline-variant/60">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <!-- Right Activity Feed Card: Recent Vision Zero Updates -->
+        <article class="lg:col-span-5 glass-card rounded-xl p-5 flex flex-col gap-4">
+          <div class="flex flex-col gap-0.5">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Recent Vision Zero Updates</h2>
+            <p id="updates-subtitle" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+              Live CKAN &amp; TxDOT pipeline telemetry
+            </p>
+          </div>
+
+          <div id="recent-updates-list" class="flex flex-col gap-4">
+            <!-- Populated dynamically -->
+          </div>
+        </article>
+      </section>
+    </div>
+  </div>
+
+  <!-- POLICY BRIEF & DOCS MODAL -->
+  <div id="midnight-brief-modal" class="hidden fixed inset-0 z-[1000] bg-surface/80 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="midnight-modal-title">
+    <div class="glass-card rounded-xl max-w-lg w-full p-6 flex flex-col gap-4">
+      <div class="flex items-center justify-between gap-3">
+        <h2 id="midnight-modal-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">
+          Denton Vision Zero Policy Brief
+        </h2>
+        <button id="close-midnight-modal" type="button" aria-label="Close dialog" class="w-8 h-8 rounded bg-surface-container-low border border-outline-variant text-on-surface flex items-center justify-center">
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <p id="modal-brief-summary" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+        Loading live Vision Zero summary...
+      </p>
+      <div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-3 text-body-sm text-on-surface-variant">
+        <strong class="text-on-surface">Data Sources:</strong> City of Denton Open Data CKAN (<code>traffic-closed-cases</code>) &amp; optional local TxDOT CRIS CSV (<code>data/raw/txdot_cris_denton.csv</code>).
+      </div>
+      <div class="flex flex-wrap justify-end gap-2 pt-2">
+        <a href="/api/brief?format=csv" download="denton_vision_zero_brief.csv" class="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-surface-container-low border border-outline-variant text-on-surface hover:bg-surface-container font-label text-label-md">
+          <span class="material-symbols-outlined text-body-md text-accent-emerald" aria-hidden="true">table_view</span>
+          <span>Download CSV</span>
+        </a>
+        <a href="/api/brief?format=md" download="denton_vision_zero_policy_brief.md" class="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-primary text-on-surface hover:bg-primary/90 font-label text-label-md">
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">download</span>
+          <span>Download Brief (.md)</span>
+        </a>
+        <button id="dismiss-midnight-modal" type="button" class="px-4 py-2 rounded bg-surface-container-low border border-outline-variant text-on-surface font-label text-label-md">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const DENTON_CENTER = [33.2148, -97.1331];
+      const tbody = document.getElementById('midnight-corridor-tbody');
+      const search = document.getElementById('corridor-search');
+      const sidebar = document.getElementById('midnight-sidebar');
+      const mobileBtn = document.getElementById('mobile-nav-btn');
+      const modal = document.getElementById('midnight-brief-modal');
+      const refreshBtn = document.getElementById('refresh-data-btn');
+      const refreshIcon = document.getElementById('refresh-icon');
+
+      let map = null;
+      let corridorLayerGroup = null;
+      const corridorMarkers = new Map();
+
+      function initMap() {
+        if (map || typeof L === 'undefined') return;
+        map = L.map('denton-leaflet-map', {
+          center: [33.2148, -97.1520],
+          zoom: 12,
+          zoomControl: false,
+          scrollWheelZoom: false
+        });
+        L.control.zoom({ position: 'topright' }).addTo(map);
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          attribution: '&copy; OpenStreetMap contributors',
+          maxZoom: 19
+        }).addTo(map);
+        corridorLayerGroup = L.layerGroup().addTo(map);
+      }
+
+      function renderMapCorridors(corridors) {
+        if (!map || !corridorLayerGroup) return;
+        corridorLayerGroup.clearLayers();
+        corridorMarkers.clear();
+
+        corridors.forEach((c) => {
+          const coords = c.coordinates || [];
+          if (coords.length > 1) {
+            // Outer glow polyline
+            L.polyline(coords, {
+              color: c.color || '#2CD9FF',
+              weight: 9,
+              opacity: 0.22,
+              lineCap: 'round'
+            }).addTo(corridorLayerGroup);
+
+            // Core neon polyline
+            const line = L.polyline(coords, {
+              color: c.color || '#2CD9FF',
+              weight: 3,
+              opacity: 0.9,
+              lineCap: 'round'
+            }).addTo(corridorLayerGroup);
+
+            line.bindPopup(buildPopupHtml(c));
+          }
+
+          if (Array.isArray(c.center) && c.center.length === 2) {
+            const radius = Math.max(6, Math.min(16, 5 + (c.severity_pct / 10)));
+            const marker = L.circleMarker(c.center, {
+              radius,
+              color: c.color || '#2CD9FF',
+              weight: 2,
+              fillColor: c.color || '#2CD9FF',
+              fillOpacity: 0.45
+            }).addTo(corridorLayerGroup);
+
+            marker.bindPopup(buildPopupHtml(c));
+            corridorMarkers.set(c.corridor, { marker, center: c.center });
+          }
+        });
+      }
+
+      function buildPopupHtml(c) {
+        return `
+          <div style="min-width:170px">
+            <div style="font-weight:700;color:#fff;margin-bottom:4px">${c.corridor}</div>
+            <div style="color:#2CD9FF;font-family:JetBrains Mono,monospace;font-size:11px;margin-bottom:4px">${c.zips}</div>
+            <div style="color:#A0AEC0">Records: <strong style="color:#fff">${Number(c.count).toLocaleString()}</strong> (${c.named_share_pct}% HIN)</div>
+            <div style="color:#A0AEC0">Violation: <strong style="color:#fff">${c.dominant_violation}</strong></div>
+            <div style="color:#A0AEC0">Peak Hour: <strong style="color:#05CD99">${c.peak_hour}</strong></div>
+          </div>
+        `;
+      }
+
+      function focusCorridorOnMap(corridorName) {
+        if (!map) return;
+        const entry = corridorMarkers.get(corridorName);
+        if (entry) {
+          map.setView(entry.center, 13, { animate: true });
+          entry.marker.openPopup();
+          document.getElementById('corridor-map-section').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }
+
+      function buildSmoothPath(points, closeToY) {
+        if (!points.length) return '';
+        let d = `M ${points[0].x.toFixed(1)} ${points[0].y.toFixed(1)}`;
+        for (let i = 0; i < points.length - 1; i++) {
+          const p0 = points[i];
+          const p1 = points[i + 1];
+          const cx = ((p0.x + p1.x) / 2).toFixed(1);
+          d += ` C ${cx} ${p0.y.toFixed(1)}, ${cx} ${p1.y.toFixed(1)}, ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
+        }
+        if (typeof closeToY === 'number') {
+          const last = points[points.length - 1];
+          const first = points[0];
+          d += ` L ${last.x.toFixed(1)} ${closeToY} L ${first.x.toFixed(1)} ${closeToY} Z`;
+        }
+        return d;
+      }
+
+      function renderMonthlyChart(monthly) {
+        if (!monthly || !monthly.length) return;
+        const maxVal = Math.max(...monthly.map(m => m.total), 10);
+        const niceMax = Math.ceil(maxVal / 100) * 100 || 100;
+
+        const yLabels = document.getElementById('trend-y-labels');
+        const steps = [1, 0.75, 0.5, 0.25, 0];
+        const yPos = [24, 62, 100, 138, 176];
+        yLabels.innerHTML = steps.map((s, idx) =>
+          `<text x="6" y="${yPos[idx]}">${Math.round(niceMax * s)}</text>`
+        ).join('');
+
+        const xStart = 50;
+        const xEnd = 620;
+        const yTop = 20;
+        const yBase = 172;
+        const n = monthly.length;
+
+        const totalPts = monthly.map((m, i) => ({
+          x: xStart + (i * (xEnd - xStart)) / Math.max(n - 1, 1),
+          y: yBase - (m.total / niceMax) * (yBase - yTop),
+          label: m.month,
+          val: m.total
+        }));
+
+        const movingPts = monthly.map((m, i) => ({
+          x: xStart + (i * (xEnd - xStart)) / Math.max(n - 1, 1),
+          y: yBase - (m.moving / niceMax) * (yBase - yTop),
+          label: m.month,
+          val: m.moving
+        }));
+
+        document.getElementById('trend-total-line').setAttribute('d', buildSmoothPath(totalPts));
+        document.getElementById('trend-total-area').setAttribute('d', buildSmoothPath(totalPts, yBase));
+        document.getElementById('trend-moving-line').setAttribute('d', buildSmoothPath(movingPts));
+        document.getElementById('trend-moving-area').setAttribute('d', buildSmoothPath(movingPts, yBase));
+
+        document.getElementById('trend-x-labels').innerHTML = totalPts.map(p =>
+          `<text x="${p.x.toFixed(1)}" y="202">${p.label}</text>`
+        ).join('');
+
+        document.getElementById('trend-points').innerHTML = totalPts.map((p, idx) => {
+          const mp = movingPts[idx];
+          return `
+            <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.2" fill="#0075FF" stroke="#FFFFFF" stroke-width="1">
+              <title>${p.label}: ${p.val.toLocaleString()} total</title>
+            </circle>
+            <circle cx="${mp.x.toFixed(1)}" cy="${mp.y.toFixed(1)}" r="2.8" fill="#2CD9FF" stroke="#060B26" stroke-width="1">
+              <title>${mp.label}: ${mp.val.toLocaleString()} moving</title>
+            </circle>
+          `;
+        }).join('');
+
+        const peakMonth = monthly.reduce((a, b) => (b.total > a.total ? b : a), monthly[0]);
+        document.getElementById('monthly-trend-subtitle').innerHTML =
+          `<span class="text-status-positive font-semibold">Peak in ${peakMonth.month} (${peakMonth.total.toLocaleString()})</span> · Live Jan–Dec distribution`;
+      }
+
+      function renderPeakHours(peakHours, peakSummary) {
+        const maxC = Math.max(...peakHours.map(b => b.count), 10);
+        const niceMax = Math.ceil(maxC / 100) * 100 || 100;
+        document.getElementById('peak-y-axis').innerHTML = `
+          <span>${niceMax}</span>
+          <span>${Math.round(niceMax * 0.66)}</span>
+          <span>${Math.round(niceMax * 0.33)}</span>
+          <span>0</span>
+        `;
+
+        document.getElementById('peak-bars-container').innerHTML = peakHours.map(b => `
+          <div class="flex flex-col items-center gap-1 h-full justify-end" title="${b.bucket}:00 window — ${b.count.toLocaleString()} citations">
+            <div class="w-2.5 rounded-full transition-all duration-300 ${b.is_peak ? 'bg-secondary shadow-[0_0_10px_rgba(44,217,255,0.6)]' : 'bg-on-surface'}" style="height: ${b.height_pct}%"></div>
+            <span class="font-mono text-body-sm ${b.is_peak ? 'text-secondary font-semibold' : 'text-on-surface-variant'}">${b.bucket}</span>
+          </div>
+        `).join('');
+
+        document.getElementById('peak-hours-subtitle').innerHTML =
+          `<span class="text-status-positive font-semibold">${peakSummary.peak_bucket_count.toLocaleString()} citations</span> in peak window (${peakSummary.peak_window})`;
+      }
+
+      function renderRiskCategories(categories) {
+        const iconMap = {
+          'Speeding': 'speed',
+          'Right-of-Way / Failure to Yield': 'pan_tool',
+          'Traffic Control / Red Light': 'traffic',
+          'Unsafe Lane / Driving': 'compare_arrows'
+        };
+        const topFour = categories.filter(c => c.category !== 'Other').slice(0, 4);
+        document.getElementById('risk-category-grid').innerHTML = topFour.map(c => `
+          <div class="flex flex-col gap-1.5">
+            <div class="flex items-center gap-1.5">
+              <span class="w-5 h-5 rounded-sm bg-primary text-on-surface flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-body-sm" aria-hidden="true">${iconMap[c.category] || 'warning'}</span>
+              </span>
+              <span data-design-text-token="body-sm" class="font-body text-[11px] leading-4 text-on-surface-variant whitespace-nowrap">${c.short_label}</span>
+            </div>
+            <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface tabular-nums">${Number(c.count).toLocaleString()}</span>
+            <div class="w-full h-1 rounded-full bg-surface-container-high overflow-hidden">
+              <div class="h-full rounded-full bg-primary" style="width: ${c.bar_pct}%"></div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function renderRecentUpdates(updates, kpis) {
+        const toneColor = {
+          primary: 'text-primary',
+          secondary: 'text-secondary',
+          danger: 'text-status-danger',
+          emerald: 'text-accent-emerald'
+        };
+        document.getElementById('updates-subtitle').innerHTML =
+          `<span class="text-status-positive font-semibold">${kpis.total_citations.toLocaleString()} records</span> analyzed across ${kpis.active_762_zips} Denton ZIPs`;
+
+        document.getElementById('recent-updates-list').innerHTML = updates.map(u => `
+          <div class="flex items-start gap-3">
+            <span class="w-6 h-6 rounded-full bg-surface-container-low border border-outline-variant ${toneColor[u.tone] || 'text-primary'} flex items-center justify-center shrink-0 mt-0.5">
+              <span class="material-symbols-outlined text-body-sm" aria-hidden="true">${u.icon}</span>
+            </span>
+            <div class="flex flex-col gap-0.5">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">${u.title}</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">${u.subtitle}</span>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function renderCorridorsTable(payload) {
+        const corridors = payload.corridors || [];
+        document.getElementById('corridors-count-subtitle').innerHTML =
+          `<span class="text-accent-emerald font-semibold">${corridors.length} active corridors</span> monitored in 762xx`;
+
+        if (!corridors.length) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="4" class="py-6 text-center text-body-sm text-on-surface-variant">
+                No corridors matched "${payload.query}". Try searching "I-35", "McKinney", "University", or "76201".
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        tbody.innerHTML = corridors.map(r => `
+          <tr data-corridor="${r.corridor}" class="corridor-row cursor-pointer hover:bg-surface-container-low/60 transition-colors duration-state-change">
+            <td class="py-3 pr-3 whitespace-nowrap">
+              <div class="flex flex-col">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">${r.corridor}</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">${r.zips}</span>
+              </div>
+            </td>
+            <td class="py-3 pr-3 whitespace-nowrap">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">${r.dominant_violation}</span>
+            </td>
+            <td class="py-3 pr-3 whitespace-nowrap">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">${r.peak_hour}</span>
+            </td>
+            <td class="py-3 w-32">
+              <div class="flex flex-col gap-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface tabular-nums">${r.named_share_pct}%</span>
+                  <span class="font-mono text-body-sm text-on-surface-variant tabular-nums">${Number(r.count).toLocaleString()}</span>
+                </div>
+                <div class="w-full h-1.5 rounded-full bg-surface-container-high overflow-hidden">
+                  <div class="h-full rounded-full bg-secondary" style="width: ${r.severity_pct}%"></div>
+                </div>
+              </div>
+            </td>
+          </tr>
+        `).join('');
+
+        tbody.querySelectorAll('.corridor-row').forEach(row => {
+          row.addEventListener('click', () => {
+            focusCorridorOnMap(row.getAttribute('data-corridor'));
+          });
+        });
+      }
+
+      function applySummary(data) {
+        const k = data.kpis;
+        document.getElementById('kpi-total-citations').textContent = Number(k.total_citations).toLocaleString();
+        document.getElementById('kpi-total-sub').textContent = `${data.sources_count} files`;
+        document.getElementById('kpi-moving-pct').textContent = `${k.moving_violation_pct}%`;
+        document.getElementById('kpi-moving-count').textContent = `${Number(k.moving_violations).toLocaleString()}`;
+        document.getElementById('kpi-top-share').textContent = `${k.top_corridor_share}%`;
+        document.getElementById('kpi-top-name').textContent = k.top_corridor;
+        document.getElementById('kpi-zips-count').textContent = `${k.active_762_zips}`;
+        document.getElementById('kpi-zips-range').textContent = k.zip_range;
+
+        // Moving Violation Gauge (total semicircle path length ≈ 251.3)
+        const dash = ((k.moving_violation_pct / 100) * 251.3).toFixed(1);
+        document.getElementById('gauge-moving-arc').setAttribute('stroke-dasharray', `${dash} 252`);
+        document.getElementById('gauge-moving-pct').textContent = `${k.moving_violation_pct}%`;
+
+        // Corridor Concentration card
+        document.getElementById('hin-roadway-share').textContent = `${k.hin_roadway_share}%`;
+        document.getElementById('hin-injury-share').textContent = `${k.hin_injury_share}%`;
+        document.getElementById('hin-ring-value').textContent = `${k.top_corridor_share}%`;
+        const ringCirc = 2 * Math.PI * 56;
+        const ringDash = Math.max(40, (k.hin_injury_share / 100) * ringCirc).toFixed(1);
+        document.getElementById('emerald-ring-arc').setAttribute('stroke-dasharray', `${ringDash} ${ringCirc.toFixed(1)}`);
+
+        document.getElementById('hero-map-subtitle').textContent =
+          `Monitoring ${k.active_corridors_count} corridors · Top: ${k.top_corridor} (${k.top_corridor_share}%)`;
+
+        document.getElementById('sidebar-sources-meta').textContent =
+          `${Number(k.total_citations).toLocaleString()} Denton citations · ${Number(k.total_crashes).toLocaleString()} CRIS crashes`;
+
+        document.getElementById('modal-brief-summary').innerHTML =
+          `Denton's High-Injury Network covers <strong class="text-on-surface">${k.hin_roadway_share}% of roadway miles</strong> yet concentrates <strong class="text-on-surface">${k.hin_injury_share}% of fatal &amp; serious injury crashes</strong>. Across <strong class="text-on-surface">${Number(k.total_citations).toLocaleString()}</strong> analyzed citations, <strong class="text-on-surface">${k.moving_violation_pct}%</strong> are high-risk moving violations, led by <strong class="text-on-surface">${k.top_corridor}</strong> (${k.top_corridor_share}% named share) with peak activity in the <strong class="text-on-surface">${data.peak_summary.peak_window}</strong> window.`;
+
+        renderMonthlyChart(data.monthly_trends);
+        renderPeakHours(data.peak_hours, data.peak_summary);
+        renderRiskCategories(data.risk_categories);
+        renderRecentUpdates(data.recent_updates, k);
+      }
+
+      async function loadSummary() {
+        const resp = await fetch('/api/summary');
+        if (!resp.ok) throw new Error('Failed to load /api/summary');
+        const data = await resp.json();
+        applySummary(data);
+      }
+
+      async function loadCorridors(query) {
+        const resp = await fetch(`/api/corridors?q=${encodeURIComponent(query || '')}`);
+        if (!resp.ok) throw new Error('Failed to load /api/corridors');
+        const payload = await resp.json();
+        renderCorridorsTable(payload);
+        renderMapCorridors(payload.corridors || []);
+      }
+
+      let searchTimer = null;
+      const handleSearch = (e) => {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(() => {
+          loadCorridors(e.target.value).catch(console.error);
+        }, 120);
+      };
+      search.addEventListener('input', handleSearch);
+      search.addEventListener('change', handleSearch);
+
+      refreshBtn.addEventListener('click', async () => {
+        refreshBtn.disabled = true;
+        refreshIcon.classList.add('animate-spin');
+        try {
+          const resp = await fetch('/api/refresh', { method: 'POST' });
+          if (resp.ok) {
+            await Promise.all([loadSummary(), loadCorridors(search.value)]);
+          }
+        } finally {
+          refreshIcon.classList.remove('animate-spin');
+          refreshBtn.disabled = false;
+        }
+      });
+
+      document.getElementById('reset-map-btn').addEventListener('click', () => {
+        if (map) {
+          map.closePopup();
+          map.setView([33.2148, -97.1520], 12, { animate: true });
+        }
+      });
+
+      mobileBtn.addEventListener('click', () => {
+        sidebar.classList.toggle('hidden');
+        sidebar.classList.toggle('flex');
+      });
+
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const nav = btn.getAttribute('data-nav');
+          document.querySelectorAll('.nav-item').forEach(item => {
+            item.classList.remove('bg-surface-container', 'text-on-surface');
+            item.classList.add('text-on-surface-variant');
+            const iconBox = item.querySelector('.nav-icon');
+            if (iconBox) {
+              iconBox.classList.remove('bg-primary', 'text-on-surface');
+              iconBox.classList.add('bg-surface-container-low', 'text-primary');
+            }
+          });
+          btn.classList.add('bg-surface-container', 'text-on-surface');
+          btn.classList.remove('text-on-surface-variant');
+          const activeIcon = btn.querySelector('.nav-icon');
+          if (activeIcon) {
+            activeIcon.classList.add('bg-primary', 'text-on-surface');
+            activeIcon.classList.remove('bg-surface-container-low', 'text-primary');
+          }
+
+          if (nav === 'brief') {
+            modal.classList.remove('hidden');
+          } else if (nav === 'map') {
+            document.getElementById('corridor-map-section').scrollIntoView({ behavior: 'smooth', block: 'center' });
+          } else if (nav === 'tables') {
+            document.getElementById('risk-tables-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          } else {
+            document.getElementById('overview-top').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        });
+      });
+
+      document.getElementById('view-docs-btn').addEventListener('click', () => modal.classList.remove('hidden'));
+      document.getElementById('close-midnight-modal').addEventListener('click', () => modal.classList.add('hidden'));
+      document.getElementById('dismiss-midnight-modal').addEventListener('click', () => modal.classList.add('hidden'));
+
+      initMap();
+      Promise.all([loadSummary(), loadCorridors('')]).catch(console.error);
+    })();
+  </script>
+</body></html>

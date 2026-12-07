@@ -1,0 +1,16 @@
+# Python / uv
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Local SQLite database & raw data exports
+data/*.db
+data/*.duckdb
+data/raw/*.csv
+
+# macOS / Editors
+.DS_Store
+.vscode/
+.idea/
