@@ -1,7 +1,10 @@
 [project]
 name = "denton-vision-zero"
-version = "0.1.0"
+version = "0.2.0"
 description = "Civic data science explorer for Denton, TX traffic safety and High-Injury Network corridors"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Aryan Aggarwal", email = "aryan.agg8@gmail.com" }]
 requires-python = ">=3.11"
 dependencies = [
     "duckdb>=1.1.0",
@@ -18,5 +21,24 @@ dependencies = [
     "pytest>=8.3.0",
 ]
 
+[project.optional-dependencies]
+dev = [
+    "ruff>=0.7.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/AAgg08/denton-vision-zero"
+Repository = "https://github.com/AAgg08/denton-vision-zero"
+Issues = "https://github.com/AAgg08/denton-vision-zero/issues"
+
 [tool.pytest.ini_options]
 pythonpath = ["src", "."]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W"]
+ignore = ["E501"]
+
